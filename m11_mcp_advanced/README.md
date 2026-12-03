@@ -91,6 +91,23 @@ DEED_PAGE_TOKEN=<返回的 token> python -m m11_mcp_advanced.s05_deed_page_publi
 
 ---
 
+### 独立练习：`s06_specstream_search.py`（需要 Bearer Key 的网页搜索与正文读取）
+
+同样使用 `MultiServerMCPClient`，连接 [SpecStream MCP](https://specstream.ai/docs/mcp) 的 Streamable HTTP 端点 `https://api.specstream.ai/mcp?tools=search`。与上方两个免 Key 练习不同，这个服务需要在 Header 中传入 `Authorization: Bearer <API Key>`，不带 Key 会返回 401。`get_tools()` 发现工具后，用 `ainvoke()` 调用 `search_web`（参数 `q`）搜索网页，或调用 `read_pages`（参数 `urls`）读取网页正文，打印包含来源 URL 的内容块。`?tools=search` 只列出 `search_web`、`read_pages`、`list_web_searches`、`get_web_search` 四个工具。
+
+依赖与上方练习相同，可复用同一个虚拟环境（Python 3.10+）：
+
+```bash
+python -m pip install -r m11_mcp_advanced/requirements-parallel.txt
+export SPECSTREAM_API_KEY=<你的 API Key>
+python -m m11_mcp_advanced.s06_specstream_search search "Python asyncio 官方教程在哪里"
+python -m m11_mcp_advanced.s06_specstream_search read https://docs.python.org/3/library/asyncio.html
+```
+
+Key 在 https://specstream.ai 注册后创建，新账号有 $2 免费额度，无需绑卡；之后每次搜索和每个读取的网页都会按量扣费。脚本只从环境变量 `SPECSTREAM_API_KEY` 读取 Key，不导入 `config.py`、不读取 `.env`，Key 只放在 Header 中，不拼接到 URL。请勿把真实 Key 写入源码、Issue 或 PR。`read` 每次最多 20 个 URL。查询和 URL 会发送给 SpecStream，请避免提交敏感信息。Key 无效、余额不足或服务繁忙会作为异常显示；需要网络连接。
+
+---
+
 ### 组件系统：自定义MCP客户端实现
 
 以下文件共同构成一个完整的自定义MCP客户端组件系统，实现了从传输层到应用层的完整封装。
@@ -260,7 +277,7 @@ DEED_PAGE_TOKEN=<返回的 token> python -m m11_mcp_advanced.s05_deed_page_publi
   2. 再学习组件系统：`transports/base.py` → `transports/http.py` → `transports/stdio.py` → `mcp_client.py` → `mcp_bridge.py` → `mcp_main.py`
 
 - **环境准备**：
-  - 地图与 Agent 示例依赖根目录 `.env` 中的 API 密钥配置；`s03_parallel_search.py`、`s05_deed_page_publish.py` 独立练习不需要密钥
+  - 地图与 Agent 示例依赖根目录 `.env` 中的 API 密钥配置；`s03_parallel_search.py`、`s05_deed_page_publish.py` 独立练习不需要密钥；`s06_specstream_search.py` 只需要环境变量 `SPECSTREAM_API_KEY`
   - 高德 stdio MCP 服务需要 Node.js 环境，确保已安装并配置正确路径
   - 运行前请确保已安装必要依赖：`pip install -r requirements.txt`
   - 高德地图MCP服务需要 `AMAP_MAPS_API_KEY` 环境变量配置
