@@ -91,6 +91,23 @@ DEED_PAGE_TOKEN=<返回的 token> python -m m11_mcp_advanced.s05_deed_page_publi
 
 ---
 
+### 独立练习：`s06_floo_mcp.py`（用 Floo 构建并运行生产级 Web 应用）
+
+同样使用 `MultiServerMCPClient`，连接 [Floo](https://getfloo.com/docs/guides/mcp) 的 Streamable HTTP 端点 `https://api.getfloo.com/mcp`。Floo 让 Agent 构建并运行生产级 Web 应用：托管、Postgres、鉴权、定时任务和文件存储都通过 MCP 管理。`list` 用 `get_tools()` 发现工具，`call` 用 `ainvoke()` 调用其中一个。
+
+依赖与上方练习相同，可复用同一个虚拟环境（Python 3.10+）。先在 [getfloo.com](https://getfloo.com) 注册并拿到 API Key，通过环境变量传入（也支持 OAuth，见 Floo 文档）：
+
+```bash
+python -m pip install -r m11_mcp_advanced/requirements-parallel.txt
+export FLOO_KEY=<your Floo API key>
+python -m m11_mcp_advanced.s06_floo_mcp list
+python -m m11_mcp_advanced.s06_floo_mcp call <tool_name> --arguments '{"key": "value"}'
+```
+
+该练习直接调用工具，不运行 LLM 或 Agent 循环，也不导入 `config.py` 或读取 `.env`；Key 只放在 `Authorization: Bearer` Header 中，不拼接到 URL，请勿把真实 Key 写入源码或提交到仓库。工具参数会发送给 Floo，请避免提交敏感信息。Floo 提供 7 天免费试用。需要网络连接。
+
+---
+
 ### 组件系统：自定义MCP客户端实现
 
 以下文件共同构成一个完整的自定义MCP客户端组件系统，实现了从传输层到应用层的完整封装。
@@ -260,7 +277,7 @@ DEED_PAGE_TOKEN=<返回的 token> python -m m11_mcp_advanced.s05_deed_page_publi
   2. 再学习组件系统：`transports/base.py` → `transports/http.py` → `transports/stdio.py` → `mcp_client.py` → `mcp_bridge.py` → `mcp_main.py`
 
 - **环境准备**：
-  - 地图与 Agent 示例依赖根目录 `.env` 中的 API 密钥配置；`s03_parallel_search.py`、`s05_deed_page_publish.py` 独立练习不需要密钥
+  - 地图与 Agent 示例依赖根目录 `.env` 中的 API 密钥配置；`s03_parallel_search.py`、`s05_deed_page_publish.py` 独立练习不需要密钥，`s06_floo_mcp.py` 只需要环境变量 `FLOO_KEY`
   - 高德 stdio MCP 服务需要 Node.js 环境，确保已安装并配置正确路径
   - 运行前请确保已安装必要依赖：`pip install -r requirements.txt`
   - 高德地图MCP服务需要 `AMAP_MAPS_API_KEY` 环境变量配置
